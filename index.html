@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METALLURGY – INTERACTIVE SCIENCE LAB | ICSE Class 10 Chemistry</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-[#060b19] text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="top-header h-16 px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-mono font-bold text-lg shadow-lg shadow-sky-500/25">
+        Al³⁺
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-extrabold tracking-tight text-white">
+          METALLURGY – INTERACTIVE SCIENCE LAB
+        </h1>
+        <p class="text-[11px] text-sky-400 font-medium">
+          ICSE Class 10 Chemistry • Virtual Classroom Teaching & Industrial Demonstration Suite
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button id="btn-quick-mod13" type="button" class="ctrl-btn amber-active text-xs">
+        ★ Launch Hall-Héroult Cell (Mod 13)
+      </button>
+      <button id="btn-teacher" type="button" class="ctrl-btn text-xs" title="Hide side text panels for clean classroom projection">
+        Teacher Presentation Mode
+      </button>
+      <button id="btn-fullscreen" type="button" class="ctrl-btn text-xs" title="Toggle Full-Screen Projector Mode">
+        ⛶ Full Screen
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD VIEW (15 CLICKABLE MODULES) -->
+  <main id="dashboard-view" class="max-w-7xl mx-auto px-6 py-7">
+    <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-semibold">
+          ICSE Class 10 Chemistry Syllabus • 15 Separate Interactive Laboratories
+        </span>
+        <h2 class="text-2xl font-bold text-white mt-1">
+          Select an Industrial Process or Chemical Animation Module
+        </h2>
+        <p class="text-xs text-slate-300 mt-1 max-w-3xl">
+          Every module features real-time particle & molecular simulations, play/pause/step controls, speed sliders, clickable component labels, zoom, cross-section views, and projector-ready high contrast.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <span class="px-3 py-1.5 rounded-lg bg-sky-950/90 border border-sky-500/30 text-sky-300">15 Interactive Labs</span>
+        <span class="px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">Zero Voiceover / Teacher-Led</span>
+      </div>
+    </div>
+
+    <div id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10"></div>
+  </main>
+
+  <!-- INTERACTIVE ANIMATION LABORATORY WORKSPACE -->
+  <section id="lab-view">
+    <!-- Sub-header with Active Module Title, Balanced Chemical Equation & Step Pills -->
+    <div class="bg-slate-950/95 border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-back-dashboard" type="button" class="ctrl-btn text-xs">
+          ← All 15 Modules
+        </button>
+        <span id="active-mod-badge" class="px-2.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold">
+          MODULE 01
+        </span>
+        <h2 id="active-mod-title" class="text-sm md:text-base font-bold text-white">
+          Introduction to Metallurgy
+        </h2>
+      </div>
+
+      <div id="active-mod-eq" class="equation-banner text-xs md:text-sm text-amber-300 font-semibold">
+        2Al₂O₃ + 3C → 4Al + 3CO₂↑
+      </div>
+    </div>
+
+    <!-- Step Progression Bar & Module Custom Controls -->
+    <div class="bg-slate-900/90 border-b border-slate-800/70 px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div id="step-pills-container" class="flex items-center gap-1.5 overflow-x-auto py-0.5"></div>
+      <div id="module-custom-controls" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <!-- Center Stage Viewport + Right Component Inspector -->
+    <div class="stage-viewport">
+      <div id="canvas-container">
+        <canvas id="sim-canvas-3d"></canvas>
+        <canvas id="sim-canvas-2d"></canvas>
+
+        <!-- Floating Stage Explanation Box (Hidden in Teacher Presentation Mode) -->
+        <div class="stage-description-box absolute bottom-3 left-3 right-3 md:right-auto md:max-w-xl bg-slate-950/90 border border-sky-500/40 rounded-xl p-3.5 shadow-xl pointer-events-none">
+          <div id="stage-title" class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">
+            Stage 1
+          </div>
+          <p id="stage-desc" class="text-xs text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Right Side Interactive Component & Label Inspector (Hidden in Teacher Presentation Mode) -->
+      <aside class="side-inspector w-72 bg-slate-950/95 border-l border-slate-800/90 p-4 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Clickable Apparatus & Labels
+            </h3>
+            <span class="text-[11px] text-sky-400 font-mono">Click to Highlight</span>
+          </div>
+          <div id="component-list" class="space-y-2"></div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Classroom Tip:</strong> Click any label directly inside the animation canvas or toggle <em>Teacher Presentation Mode</em> to maximize the visual projection area.
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Universal 13-Control Interactive Dock -->
+    <footer class="control-dock flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-play" type="button" class="ctrl-btn active">▶ Play</button>
+        <button id="btn-pause" type="button" class="ctrl-btn">⏸ Pause</button>
+        <button id="btn-reset" type="button" class="ctrl-btn">↺ Reset</button>
+        <button id="btn-prev-step" type="button" class="ctrl-btn">⏮ Prev Step</button>
+        <button id="btn-next-step" type="button" class="ctrl-btn">⏭ Next Step</button>
+        <button id="btn-repeat-step" type="button" class="ctrl-btn" title="Repeat Current Stage">🔁 Repeat Stage</button>
+      </div>
+
+      <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+        <label for="slider-speed" class="text-xs font-semibold text-slate-300">Speed:</label>
+        <input id="slider-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-24" />
+        <span id="speed-val" class="text-xs font-mono text-sky-400 w-9">1.0x</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-zoom-in" type="button" class="ctrl-btn">＋ Zoom In</button>
+        <button id="btn-zoom-out" type="button" class="ctrl-btn">－ Zoom Out</button>
+        <button id="btn-labels" type="button" class="ctrl-btn active">🏷 Labels</button>
+        <button id="btn-particle" type="button" class="ctrl-btn">⚛ Particle View</button>
+        <button id="btn-cross" type="button" class="ctrl-btn active">◧ Cross-Section</button>
+        <button id="btn-highlight-next" type="button" class="ctrl-btn">✨ Highlight Component</button>
+      </div>
+    </footer>
+  </section>
+
+  <script src="js/engine.js"></script>
+  <script src="js/modules/mods_1_to_5.js"></script>
+  <script src="js/modules/mods_6_to_11.js"></script>
+  <script src="js/modules/mods_12_to_15.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

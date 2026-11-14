@@ -1,0 +1,277 @@
+/* METALLURGY - INTERACTIVE SCIENCE LAB (ICSE CLASS 10) */
+:root {
+  --bg-deep: #060b19;
+  --bg-panel: #0d162c;
+  --bg-card: #121f3d;
+  --bg-card-hover: #192b54;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-bright: rgba(56, 189, 248, 0.45);
+  --accent-cyan: #38bdf8;
+  --accent-amber: #f59e0b;
+  --accent-emerald: #10b981;
+  --accent-rose: #f43f5e;
+  --accent-purple: #a855f7;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyan);
+}
+
+/* Header & Navigation */
+.top-header {
+  background: linear-gradient(90deg, rgba(6, 11, 25, 0.96) 0%, rgba(13, 22, 44, 0.96) 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* Dashboard Cards */
+.module-card {
+  background: linear-gradient(145deg, rgba(18, 31, 61, 0.9) 0%, rgba(11, 20, 41, 0.95) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  opacity: 0.65;
+  transition: opacity 0.25s ease;
+}
+
+.module-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-bright);
+  box-shadow: 0 14px 30px -10px rgba(56, 189, 248, 0.22);
+  background: linear-gradient(145deg, rgba(25, 43, 84, 0.95) 0%, rgba(15, 26, 54, 0.98) 100%);
+}
+
+.module-card:hover::before {
+  opacity: 1;
+}
+
+.module-card.flagship {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.module-card.flagship::before {
+  background: linear-gradient(90deg, #f59e0b, #ef4444, #38bdf8);
+  height: 4px;
+  opacity: 1;
+}
+
+/* Interactive Lab Workspace */
+#lab-view {
+  display: none;
+  height: calc(100vh - 64px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+#lab-view.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: radial-gradient(circle at 50% 45%, #132247 0%, #070d1e 75%, #040814 100%);
+  overflow: hidden;
+  display: flex;
+}
+
+#canvas-container {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+#sim-canvas-2d, #sim-canvas-3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating Scientific Labels */
+.sci-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(9, 16, 36, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  z-index: 15;
+}
+
+.sci-label::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0;
+  border-style: solid;
+  border-color: rgba(56, 189, 248, 0.55) transparent transparent transparent;
+}
+
+.sci-label:hover, .sci-label.highlighted {
+  background: rgba(14, 116, 144, 0.95);
+  border-color: #fde047;
+  color: #ffffff;
+  transform: translate(-50%, -108%) scale(1.06);
+  z-index: 25;
+}
+
+/* Reaction Banner Overlay */
+.equation-banner {
+  background: rgba(8, 15, 34, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+/* Control Bar */
+.control-dock {
+  background: rgba(9, 15, 32, 0.96);
+  border-top: 1px solid var(--border-subtle);
+  padding: 10px 16px;
+  z-index: 30;
+}
+
+.ctrl-btn {
+  background: #17254a;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  background: #23386e;
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+.ctrl-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+.ctrl-btn.amber-active {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  border-color: #fde047;
+  color: #ffffff;
+}
+
+/* Teacher Presentation Mode */
+body.teacher-mode .side-inspector,
+body.teacher-mode .stage-description-box {
+  display: none !important;
+}
+
+body.teacher-mode .equation-banner {
+  font-size: 1.15rem;
+  padding: 12px 22px;
+}
+
+/* Range Sliders */
+input[type="range"] {
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+/* Pill Step Indicators */
+.step-pill {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.step-pill:hover {
+  border-color: #38bdf8;
+  color: #e2e8f0;
+}
+
+.step-pill.current {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+}
